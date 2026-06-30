@@ -2,7 +2,7 @@
 
 API REST do sistema de bolao da Copa do Mundo.
 
-**Repositorio do front-end (separado):** substitua pelo link do seu repo `bolao-copa-frontend`.
+**Repositorio do front-end:** https://github.com/LeonardoDMelo/bolao-copa-frontend
 
 ## Stack
 
