@@ -1,0 +1,146 @@
+{
+  "info": {
+    "name": "Bolao Copa do Mundo API",
+    "description": "Colecao para testar o fluxo principal da API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.access_token) {",
+                  "  pm.collectionVariables.set('token', json.data.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bolao.com\",\n  \"senha\": \"admin123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Registrar Apostador",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Maria Apostadora\",\n  \"cpf\": \"33333333333\",\n  \"email\": \"maria@bolao.com\",\n  \"senha\": \"senha123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Campanhas",
+      "item": [
+        {
+          "name": "Listar Campanhas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/campanhas"
+          }
+        },
+        {
+          "name": "Criar Campanha",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Final Copa 2026\",\n  \"dt_inicio\": \"2026-07-01\",\n  \"dt_fim\": \"2026-07-20\",\n  \"taxa_operacional\": 5,\n  \"valor_bolao\": 100,\n  \"tipo_campanha_id\": 1,\n  \"codigo_campanha\": \"COPA2026-FINAL\"\n}"
+            },
+            "url": "{{baseUrl}}/campanhas"
+          }
+        },
+        {
+          "name": "Criar Opcao",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Brasil campeao\",\n  \"campanha_id\": 1\n}"
+            },
+            "url": "{{baseUrl}}/campanha-opcoes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Apostas",
+      "item": [
+        {
+          "name": "Criar Aposta",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"campanha_opcao_id\": 1,\n  \"meio_pagamento_id\": 1,\n  \"comprovante\": \"PIX-123456\"\n}"
+            },
+            "url": "{{baseUrl}}/apostas"
+          }
+        },
+        {
+          "name": "Listar Apostas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/apostas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seguranca",
+      "item": [
+        {
+          "name": "Rota Protegida Sem Token (401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios/me"
+          }
+        },
+        {
+          "name": "Perfil Logado",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/usuarios/me"
+          }
+        }
+      ]
+    }
+  ]
+}

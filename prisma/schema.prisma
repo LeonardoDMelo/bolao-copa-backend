@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusGeral {
+  ATIVO
+  INATIVO
+}
+
+enum TipoUsuario {
+  ADMIN
+  APOSTADOR
+}
+
+enum StatusCampanha {
+  ABERTA
+  ENCERRADA
+  APURADA
+  INATIVA
+}
+
+enum StatusAposta {
+  PENDENTE
+  CONFIRMADA
+  CANCELADA
+}
+
+model TipoCampanha {
+  id        Int         @id @default(autoincrement())
+  descricao String
+  status    StatusGeral @default(ATIVO)
+  campanhas Campanha[]
+
+  @@map("tipo_campanha")
+}
+
+model Campanha {
+  id               Int            @id @default(autoincrement())
+  nome             String
+  dt_inicio        DateTime       @db.Date
+  dt_fim           DateTime       @db.Date
+  taxa_operacional Decimal        @db.Decimal(10, 2)
+  valor_bolao      Decimal        @db.Decimal(10, 2)
+  tipo_campanha_id Int
+  codigo_campanha  String         @unique
+  status           StatusCampanha @default(ABERTA)
+
+  tipo_campanha TipoCampanha    @relation(fields: [tipo_campanha_id], references: [id])
+  opcoes        CampanhaOpcao[]
+
+  @@map("campanha")
+}
+
+model CampanhaOpcao {
+  id                 Int         @id @default(autoincrement())
+  descricao          String
+  campanha_id        Int
+  eh_resultado_final Boolean     @default(false)
+  status             StatusGeral @default(ATIVO)
+
+  campanha Campanha @relation(fields: [campanha_id], references: [id])
+  apostas  Aposta[]
+
+  @@unique([campanha_id, descricao])
+  @@map("campanha_opcoes")
+}
+
+model Usuario {
+  id           Int         @id @default(autoincrement())
+  nome         String
+  cpf          String      @unique
+  email        String      @unique
+  telefone     String?
+  tipo_usuario TipoUsuario @default(APOSTADOR)
+  senha        String
+  status       StatusGeral @default(ATIVO)
+
+  apostas Aposta[]
+
+  @@map("usuario")
+}
+
+model MeioPagamento {
+  id                Int         @id @default(autoincrement())
+  descricao         String
+  status            StatusGeral @default(ATIVO)
+  exige_comprovante Boolean     @default(false)
+
+  apostas Aposta[]
+
+  @@map("meio_pagamento")
+}
+
+model Aposta {
+  id                Int          @id @default(autoincrement())
+  usuario_id        Int
+  dt_criacao        DateTime     @default(now())
+  comprovante       String?
+  meio_pagamento_id Int
+  campanha_opcao_id Int
+  status            StatusAposta @default(PENDENTE)
+
+  usuario        Usuario       @relation(fields: [usuario_id], references: [id])
+  meio_pagamento MeioPagamento @relation(fields: [meio_pagamento_id], references: [id])
+  campanha_opcao CampanhaOpcao @relation(fields: [campanha_opcao_id], references: [id])
+
+  @@map("aposta")
+}
